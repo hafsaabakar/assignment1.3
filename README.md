@@ -161,3 +161,30 @@ Keep your API key private. Do not upload `.env.local` to GitHub.
 This project demonstrates the development of an AI-powered customer support assistant, including an improved chat interface, Gemini API integration and conversation memory.
 
 The assignments build on one another to make the chatbot more interactive, intelligent and capable of maintaining conversation context.
+
+## Assignment 1.8: Streaming and Error Handling
+
+### 1. Streaming
+
+I implemented streaming using the Google Gemini SDK. The assistant's response appeared gradually in small text sections instead of waiting for the complete response. This made the chat feel more responsive.
+
+### 2. Error Handling
+
+I tested failure handling by temporarily adding an intentional error after receiving the first text section.
+
+The application displayed an error message instead of freezing. The page remained responsive, and I could send another message.
+
+After completing the test, I removed the intentional error from the final code.
+
+### 3. Why Does the Page Need a Buffer?
+
+The page needs a buffer because streamed data can arrive in incomplete chunks. The buffer stores unfinished data until a complete line is available to process.
+
+### 4. Final Result
+
+- Streaming implementation added.
+- Assistant responses displayed gradually.
+- Error handling implemented.
+- Page remains responsive after an error.
+- New Chat button retained.
+- Intentional test error removed from the final code.
