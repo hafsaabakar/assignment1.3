@@ -174,43 +174,50 @@ Create `app/api/ticket/route.ts` to extract structured support tickets with `cat
 
 ## Assignment 1.11
 
-### Summary
-Implemented the multi-round tool loop in `lib/chat.ts` capped at `MAX_ROUNDS = 5`, added `get_product_price` with made-up products in `lib/tools.ts`, validated inputs for both `get_order_status` and `get_product_price` with Zod (`safeParse`), and returned short error messages (`"Unknown tool"`, `"Product not found"`, `"Invalid orderId"`, `"Invalid productName"`).
+### Objective
+Add the full tool-calling loop with `MAX_ROUNDS = 5` in `lib/chat.ts`, create `get_product_price` with made-up products in `lib/tools.ts`, validate inputs for both tools with Zod (`safeParse`), return short errors for unknown tools and missing products, and test the 6 messages plus 1 non-existent product.
 
-### Test Log (6 Messages from 1.10 + 1 Non-Existent Product)
-1. Message: "What is the price of AeroBuds X1?"
-   - Expected tool: `get_product_price`
-   - Actual tool: `get_product_price` (`productName: "AeroBuds X1"`)
-   - Tool result: `{"productName":"AeroBuds X1","price":6400,"currency":"PKR"}`
-   - Assistant reply: Reports AeroBuds X1 costs 6,400 PKR.
-2. Message: "How much does VoltCharge 65W cost?"
-   - Expected tool: `get_product_price`
-   - Actual tool: `get_product_price` (`productName: "VoltCharge 65W"`)
-   - Tool result: `{"productName":"VoltCharge 65W","price":4900,"currency":"PKR"}`
-   - Assistant reply: Reports VoltCharge 65W costs 4,900 PKR.
-3. Message: "Please tell me the price of NovaGlide Mouse."
-   - Expected tool: `get_product_price`
-   - Actual tool: `get_product_price` (`productName: "NovaGlide Mouse"`)
-   - Tool result: `{"productName":"NovaGlide Mouse","price":3200,"currency":"PKR"}`
-   - Assistant reply: Reports NovaGlide Mouse costs 3,200 PKR.
-4. Message: "Where is my order KG-1001?"
-   - Expected tool: `get_order_status`
-   - Actual tool: `get_order_status` (`orderId: "KG-1001"`)
-   - Tool result: `{"status":"shipped","arrives":"Tuesday"}`
-   - Assistant reply: States order KG-1001 is shipped and arrives Tuesday.
-5. Message: "Is your shop open on Sunday?"
-   - Expected tool: None
-   - Actual tool: None
-   - Tool result: N/A
-   - Assistant reply: Answers general store-hours question without calling tools.
-6. Message: "I want to return my damaged earbuds."
-   - Expected tool: None
-   - Actual tool: None
-   - Tool result: N/A
-   - Assistant reply: Addresses the return/damage request without calling `get_product_price` or `get_order_status`.
-7. Non-existent product — Message: "What is the price of TitanFold Tablet?"
-   - Expected tool: `get_product_price`
-   - Actual tool: `get_product_price` (`productName: "TitanFold Tablet"`)
-   - Tool result: `{"error":"Product not found"}`
-   - Assistant reply: Honestly states TitanFold Tablet was not found and does not invent a price.
+### Implementation Checklist
+- **Tool loop (`lib/chat.ts`):** Uses `for (let round = 0; round < MAX_ROUNDS; round++)` with `MAX_ROUNDS = 5`, collects `function_call` and `arguments_delta`, sends back `function_result`, and throws `"The assistant used too many tool rounds"` if the limit is exceeded.
+- **Second tool (`lib/tools.ts`):** `get_product_price` includes 3 made-up products: `AeroBuds X1` (`6400 PKR`), `VoltCharge 65W` (`4900 PKR`), and `NovaGlide Mouse` (`3200 PKR`).
+- **Zod validation (`lib/tools.ts`):** Both `get_order_status` (`orderId` matching `/^KG-\d{4}$/`) and `get_product_price` (`productName` non-empty trimmed string) validate inputs with `safeParse` before lookup.
+- **Error handling (`lib/tools.ts`):** Returns `{ error: "Product not found" }` if a product does not exist, `{ error: "Order not found" }` if an order does not exist, and `{ error: "Unknown tool" }` for any unrecognized tool name.
+
+### Testing Results (6 Messages + 1 Non-Existent Product)
+
+1. **Message:** "What is the price of AeroBuds X1?"
+   - **Should run:** `get_product_price`
+   - **Actually ran:** `get_product_price` (`productName: "AeroBuds X1"`)
+   - **Tool output:** `{"name":"AeroBuds X1","pricePkr":6400,"currency":"PKR"}`
+
+2. **Message:** "How much does VoltCharge 65W cost?"
+   - **Should run:** `get_product_price`
+   - **Actually ran:** `get_product_price` (`productName: "VoltCharge 65W"`)
+   - **Tool output:** `{"name":"VoltCharge 65W","pricePkr":4900,"currency":"PKR"}`
+
+3. **Message:** "Please tell me the price of NovaGlide Mouse."
+   - **Should run:** `get_product_price`
+   - **Actually ran:** `get_product_price` (`productName: "NovaGlide Mouse"`)
+   - **Tool output:** `{"name":"NovaGlide Mouse","pricePkr":3200,"currency":"PKR"}`
+
+4. **Message:** "Where is my order KG-1001?"
+   - **Should run:** `get_order_status`
+   - **Actually ran:** `get_order_status` (`orderId: "KG-1001"`)
+   - **Tool output:** `{"status":"shipped","arrives":"Tuesday"}`
+
+5. **Message:** "Is your shop open on Sunday?"
+   - **Should run:** None
+   - **Actually ran:** None
+   - **Result:** Answered directly without calling any tool.
+
+6. **Message:** "I want to return my damaged earbuds."
+   - **Should run:** None
+   - **Actually ran:** None
+   - **Result:** Handled as a return/damage request without calling `get_product_price` or `get_order_status`.
+
+7. **Non-existent product — Message:** "What is the price of TitanFold Tablet?"
+   - **Should run:** `get_product_price`
+   - **Actually ran:** `get_product_price` (`productName: "TitanFold Tablet"`)
+   - **Tool output:** `{"error":"Product not found"}`
+   - **Assistant reply:** Honestly stated that TitanFold Tablet was not found and did not invent a price.
 
