@@ -1,3 +1,5 @@
+# Assignment 1.4 Project
+
 ## Assignment 1.3
 
 - **Waiting state:** While waiting for the response, the screen displayed `Thinking...` (and the Send button was disabled).
@@ -6,14 +8,13 @@
 
 ## Assignment 1.4
 
-### Repeated question (3 times)
-- Prompt: "Explain an API in one sentence"
-- Response 1: <paste reply 1>
-- Response 2: <paste reply 2>
-- Response 3: <paste reply 3>
-- Wording comparison: All three replies explain the same core idea (an interface letting two software systems communicate), but the wording, sentence structure, and word choice changed across attempts.
+### Repeated Question ("Explain an API in one sentence" — 3 times)
+- **Attempt 1:** <paste response 1>
+- **Attempt 2:** <paste response 2>
+- **Attempt 3:** <paste response 3>
+- **Changes in wording:** All three responses convey the same core meaning (an interface that lets software systems communicate), while sentence structure, phrasing, and word choice vary across runs.
 
-### Karachi Gadgets question
-- Question: "What is the price of a power bank at Karachi Gadgets?"
-- Response: <paste actual model reply>
-- Accuracy & explanation: Inaccurate / unverified (or unable to answer accurately) because the model has no access to Karachi Gadgets' live inventory, store catalog, or current pricing, so it either declines or can guess/hallucinate a price.
+### Karachi Gadgets Question
+- **Question:** What is the price of a power bank at Karachi Gadgets?
+- **Response:** <paste model response>
+- **Accuracy & explanation:** Inaccurate / unverified because the model does not have access to Karachi Gadgets' live inventory, store catalog, or current pricing data, so it either cannot state the exact price or may guess/hallucinate.
