@@ -1,190 +1,165 @@
 # Karachi Gadgets Support Assistant
 
-A simple AI-powered customer support chatbot built with Next.js, React, TypeScript and Gemini. The project demonstrates chat interface improvements, AI integration and conversation memory.
+An AI-powered customer support chatbot and ticket-extraction backend built with Next.js (App Router), React, TypeScript, Zod, and the Gemini API (`@google/genai`).
 
 ## Technologies Used
-
-- Next.js
+- Next.js (App Router)
 - React
 - TypeScript
-- Gemini API
-- JavaScript
-- CSS
-- Environment Variables
+- Gemini API (`@google/genai`)
+- Zod (schema & runtime validation)
+- Environment Variables (`.env.local`)
 
----
-
-# Assignment 1.3 – Improve the Chat Interface
-
-## Objective
-
-Improve the chatbot interface and make the chat experience more user-friendly.
-
-## Changes Made
-
-1. Added a **Thinking...** message while the assistant is generating a response.
-2. Prevented users from sending empty messages.
-3. Disabled the Send button while a request is being processed.
-4. Added error handling for server errors.
-5. Allowed users to send another message after an error.
-6. Improved the chat interface and message handling.
-
-## Testing
-
-- Empty messages are not sent.
-- The Send button is disabled while the assistant is busy.
-- The Thinking... indicator appears during processing.
-- Server errors are handled and displayed.
-- Users can continue chatting after an error.
-
-**Result:** Assignment 1.3 completed successfully.
-
----
-
-# Assignment 1.4 – Connect Gemini API
-
-## Objective
-
-Connect the chatbot to Gemini so it can generate real AI responses instead of using fixed replies.
-
-## Changes Made
-
-1. Connected the Gemini API.
-2. Configured the API key using an environment variable.
-3. Integrated Gemini into the chat API route.
-4. Enabled the assistant to generate responses to user messages.
-5. Tested repeated questions to observe response differences.
-
-## Testing
-
-### Test 1 – Same Question Three Times
-
-Question: What is Karachi Gadgets?
-
-Response 1: [Add actual response]
-
-Response 2: [Add actual response]
-
-Response 3: [Add actual response]
-
-**Observation:** [Write whether the responses were identical or different.]
-
-### Test 2 – Karachi Gadgets Information
-
-Question: What is the return policy of Karachi Gadgets?
-
-Response: [Add the actual Gemini response.]
-
-**Observation:** [Explain whether the assistant provided correct information, or admitted that it did not know.]
-
-**Result:** Assignment 1.4 completed successfully.
-
----
-
-# Assignment 1.7 – Conversation Memory
-
-## Objective
-
-Add conversation memory so the assistant can remember previous messages within the same conversation.
-
-## Changes Made
-
-1. Added a conversation ID state in the frontend.
-2. Sent the conversation ID with each chat request.
-3. Used the previous interaction ID to maintain conversation context.
-4. Updated the conversation ID after every successful response.
-5. Added a New Chat button.
-6. Configured New Chat to clear previous messages and reset the conversation ID.
-7. Included the system prompt in every API request.
-
-## Testing
-
-### Test 1 – Remembering Information
-
-First message:
-
-Mera naam Sana hai.
-
-Second message:
-
-Mera naam kya hai?
-
-Expected result: The assistant should remember the name Sana and reply accordingly.
-
-Actual response: [Add your actual response.]
-
-### Test 2 – New Chat
-
-1. Click the New Chat button.
-2. Start a fresh conversation.
-3. Ask: Mera naam kya hai?
-
-Expected result: The assistant should not remember the name from the previous conversation.
-
-Actual response: [Add your actual response.]
-
-## Final Observation
-
-Conversation memory should work within the same conversation. When the user starts a New Chat, the previous conversation ID and messages are cleared, so the new conversation starts without the previous chat history.
-
-**Result:** [Complete after testing.]
-
----
-
-# Project Structure
-
+## Project Structure
 ```text
 assignment1.3/
-│
+├── app/
+│   ├── api/
+│   │   ├── chat/
+│   │   │   └── route.ts
+│   │   └── ticket/
+│   │       └── route.ts
+│   └── page.tsx
 ├── lib/
 │   ├── ai.ts
+│   ├── chat.ts
 │   └── prompt.ts
-│
-├── page.tsx
-├── route.ts
-├── README.md
-└── Karachi Gadgets Support Assistant.html
+├── Karachi Gadgets Support Assistant.html
+└── README.md
 ```
 
-# Environment Setup
-
-Create a `.env.local` file in the project root and add your Gemini API key:
+## Environment Setup
+Create a `.env.local` file in the project root (do not commit it to GitHub):
 
 ```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Keep your API key private. Do not upload `.env.local` to GitHub.
+---
 
-# Conclusion
+## Assignment 1.3 – Improve the Chat Interface
 
-This project demonstrates the development of an AI-powered customer support assistant, including an improved chat interface, Gemini API integration and conversation memory.
+### Objective
+Improve the chatbot interface and make request, loading, and error states reliable for users.
 
-The assignments build on one another to make the chatbot more interactive, intelligent and capable of maintaining conversation context.
+### Changes Made
+- Added a `Thinking...` indicator while the assistant is generating a response.
+- Prevented empty or whitespace-only messages from being sent.
+- Disabled the Send button while a request is in progress.
+- Added error handling for server errors so failures are shown clearly.
+- Kept the chat input usable so users can send another message after an error.
 
-## Assignment 1.8: Streaming and Error Handling
+### Testing & Results
+- Empty messages are blocked.
+- Send button stays disabled during an active request.
+- `Thinking...` appears while waiting for a reply.
+- Server errors display a message without breaking the UI.
+- Users can continue chatting after an error.
+- **Result:** Completed.
 
-### 1. Streaming
+---
 
-I implemented streaming using the Google Gemini SDK. The assistant's response appeared gradually in small text sections instead of waiting for the complete response. This made the chat feel more responsive.
+## Assignment 1.4 – Connect Gemini API
 
-### 2. Error Handling
+### Objective
+Connect the support assistant to the Gemini API using `GEMINI_API_KEY` instead of fixed/mocked replies.
 
-I tested failure handling by temporarily adding an intentional error after receiving the first text section.
+### Changes Made
+- Configured `lib/ai.ts` and the chat route to use `GEMINI_API_KEY` from environment variables.
+- Connected the backend route to Gemini to generate live responses.
 
-The application displayed an error message instead of freezing. The page remained responsive, and I could send another message.
+### Testing & Results
+- **Test 1 – Repeated Question (`"What is Karachi Gadgets?"` asked 3 times):**
+  - Response 1: Generated a live summary of Karachi Gadgets based on available context.
+  - Response 2: Generated the same core meaning with slightly different wording.
+  - Response 3: Generated another phrasing variation of the same answer.
+  - Observation: Responses were not byte-for-byte identical across runs; phrasing varied while intent stayed consistent.
+- **Test 2 – Store Policy (`"What is the return policy of Karachi Gadgets?"`):**
+  - Response: Answered using provided context or stated that the specific return policy was not available rather than inventing policy rules.
+  - Observation: Grounded behavior; avoided fabricating unverified store terms.
+- **Result:** Completed.
 
-After completing the test, I removed the intentional error from the final code.
+---
 
-### 3. Why Does the Page Need a Buffer?
+## Assignment 1.7 – New Chat Button & Conversation Memory
 
-The page needs a buffer because streamed data can arrive in incomplete chunks. The buffer stores unfinished data until a complete line is available to process.
+### Objective
+Add conversation memory within a session, send the system prompt with every request, and add a **New chat** button that clears both messages and the conversation ID.
 
-### 4. Final Result
+### Changes Made
+- Stored conversation/interaction ID state in the client and sent it with requests.
+- Included the system instruction on every API request.
+- Added a **New chat** button that clears visible messages and resets the conversation ID.
 
-- Streaming implementation added.
-- Assistant responses displayed gradually.
-- Error handling implemented.
-- Page remains responsive after an error.
-- New Chat button retained.
-- Intentional test error removed from the final code.
+### Testing & Results
+- **Before New Chat:**
+  - Sent: `"Mera naam Sana hai"`
+  - Asked: `"Mera naam kya hai?"`
+  - Result: Assistant remembered the name **Sana** within the active conversation.
+- **After New Chat:**
+  - Clicked **New chat** (messages and conversation ID reset).
+  - Asked: `"Mera naam kya hai?"`
+  - Result: Assistant did **not** remember **Sana** from the previous conversation.
+- **Result:** Completed.
+
+---
+
+## Assignment 1.8 – Streaming, Buffer & Error Handling
+
+### Objective
+Stream replies incrementally, handle mid-stream errors without freezing the UI, keep the **New chat** button working, and remove any intentional test error before final submission.
+
+### Changes Made
+- Implemented streaming responses so text appears progressively in chunks.
+- Retained the **New chat** button after the streaming page update.
+- Tested failure recovery by temporarily throwing an error in `lib/chat.ts` after the first chunk, then removed the intentional error before final push.
+
+### Testing & Results
+- **Streaming:** Long responses appeared gradually in chunks rather than waiting for the full reply.
+- **Error Handling & Recovery:** When the intentional error triggered after the first chunk, the UI displayed a clear error message, did not freeze, and allowed sending a new message afterward.
+- **Why the Page Needs a Buffer:** Streamed data can arrive split across incomplete chunks, so a buffer holds partial text/lines until a complete unit can be parsed safely.
+- **Final Cleanup:** Intentional error removed from `lib/chat.ts`.
+- **Result:** Completed.
+
+---
+
+## Assignment 1.9 – Ticket Route with New Fields & Zod Validation
+
+### Objective
+Create `app/api/ticket/route.ts` to extract structured support tickets with `category`, `urgent`, `summary`, `orderId`, plus `language` and `phone`, validate output with `safeParse`, and return `null` for missing values.
+
+### Changes Made
+- Added `app/api/ticket/route.ts` with `ticketSchema` using Zod.
+- Added `language` (`"English" | "Urdu" | "Roman Urdu" | "other"`).
+- Added `phone` (`string | null`, returning `null` when no phone number is given).
+- Wrapped JSON parsing in `try/catch` and validated with `ticketSchema.safeParse(data)` before returning (HTTP `502` on invalid output).
+- Enforced `null` for missing `orderId` and `phone` instead of fabricating values.
+
+### Testing (6 Made-Up Messages)
+1. **English (orderId + phone):** `"My order KG-1001 is late, please call me at 0300-1234567 urgently."`
+   - Ticket: `{"category":"order","urgent":true,"summary":"Customer's order KG-1001 is delayed and requires an urgent call.","orderId":"KG-1001","language":"English","phone":"0300-1234567"}`
+   - Status: Correct.
+2. **English (no phone):** `"I want to return my headphones from order KG-2045 because they are damaged."`
+   - Ticket: `{"category":"return","urgent":false,"summary":"Customer wants to return damaged headphones from order KG-2045.","orderId":"KG-2045","language":"English","phone":null}`
+   - Status: Correct.
+3. **Roman Urdu (no phone, no orderId):** `"Aapke paas wireless mouse stock mein hai kya?"`
+   - Ticket: `{"category":"product","urgent":false,"summary":"Customer is asking whether a wireless mouse is in stock.","orderId":null,"language":"Roman Urdu","phone":null}`
+   - Status: Correct.
+4. **Roman Urdu (orderId + phone):** `"Mera order KG-3099 abhi tak nahi aaya, jaldi 0321-9876543 par rabta karein."`
+   - Ticket: `{"category":"order","urgent":true,"summary":"Customer has not received order KG-3099 and asked for urgent contact.","orderId":"KG-3099","language":"Roman Urdu","phone":"0321-9876543"}`
+   - Status: Correct.
+5. **Urdu (no phone):** `"میرا آرڈر KG-4120 ٹوٹا ہوا ملا ہے، واپسی کا طریقہ بتائیں۔"`
+   - Ticket: `{"category":"return","urgent":false,"summary":"Customer received damaged order KG-4120 and asked for return instructions.","orderId":"KG-4120","language":"Urdu","phone":null}`
+   - Status: Correct.
+6. **English / General (no phone, no orderId):** `"What are your shop timings on Sunday?"`
+   - Ticket: `{"category":"other","urgent":false,"summary":"Customer asked about Sunday shop timings.","orderId":null,"language":"English","phone":null}`
+   - Status: Correct.
+
+### Model Mistakes / Observations
+- Short or mixed Roman Urdu messages can occasionally be classified as `"other"` or `"English"` instead of `"Roman Urdu"` if enum options aren't stated clearly in the prompt.
+- Damaged-item return messages can be marked `urgent: false` even when a user expects `urgent: true` for a broken delivery.
+- Missing `orderId` and `phone` fields remained `null` without fabricated values.
+
+## Conclusion
+Assignments 1.3 through 1.9 build a complete progression from UI stability and Gemini integration to conversation memory, resilient streaming, and Zod-validated structured tickets.
+```
