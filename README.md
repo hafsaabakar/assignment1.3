@@ -29,195 +29,169 @@ assignment1.3/
 │   └── tools.ts
 ├── Karachi Gadgets Support Assistant.html
 └── README.md
-```
+Environment Setup
 
-## Environment Setup
+Create a .env.local file in the project root (do not commit it to GitHub):
 
-Create a `.env.local` file in the project root (do not commit it to GitHub):
-
-```env
 GEMINI_API_KEY=your_api_key_here
-```
+Assignment 1.3 – Improve the Chat Interface
+Objective
 
-## Assignment 1.3 – Improve the Chat Interface
-
-### Objective
 Improve the chatbot interface and make request, loading, and error states reliable for users.
 
-### Changes Made
-- Added a `Thinking...` indicator while the assistant is generating a response.
-- Prevented empty or whitespace-only messages from being sent.
-- Disabled the Send button while a request is in progress.
-- Added error handling for server errors so failures are shown clearly.
-- Kept the chat input usable so users can send another message after an error.
+Changes Made
+Added a Thinking... indicator while the assistant is generating a response.
+Prevented empty or whitespace-only messages from being sent.
+Disabled the Send button while a request is in progress.
+Added error handling for server errors so failures are shown clearly.
+Kept the chat input usable so users can send another message after an error.
+Testing & Results
+Empty messages are blocked.
+Send button stays disabled during an active request.
+Thinking... appears while waiting for a reply.
+Server errors display a message without breaking the UI.
+Users can continue chatting after an error.
 
-### Testing & Results
-- Empty messages are blocked.
-- Send button stays disabled during an active request.
-- `Thinking...` appears while waiting for a reply.
-- Server errors display a message without breaking the UI.
-- Users can continue chatting after an error.
+Result: Completed.
 
-**Result:** Completed.
+Assignment 1.4 – Connect Gemini API
+Objective
 
-## Assignment 1.4 – Connect Gemini API
+Connect the support assistant to the Gemini API using GEMINI_API_KEY instead of fixed/mocked replies.
 
-### Objective
-Connect the support assistant to the Gemini API using `GEMINI_API_KEY` instead of fixed/mocked replies.
+Changes Made
+Configured lib/ai.ts and the chat route to use GEMINI_API_KEY from environment variables.
+Connected the backend route to Gemini to generate live responses.
+Testing & Results
+Test 1 – Repeated Question ("What is Karachi Gadgets?" asked 3 times):
+Response 1: Generated a live summary of Karachi Gadgets based on available context.
+Response 2: Generated the same core meaning with slightly different wording.
+Response 3: Generated another phrasing variation of the same answer.
+Observation: Responses were not byte-for-byte identical across runs; phrasing varied while intent stayed consistent.
+Test 2 – Store Policy ("What is the return policy of Karachi Gadgets?"):
+Response: Answered using provided context or stated that the specific return policy was not available rather than inventing policy rules.
+Observation: Grounded behavior; avoided fabricating unverified store terms.
 
-### Changes Made
-- Configured `lib/ai.ts` and the chat route to use `GEMINI_API_KEY` from environment variables.
-- Connected the backend route to Gemini to generate live responses.
+Result: Completed.
 
-### Testing & Results
-- **Test 1 – Repeated Question ("What is Karachi Gadgets?" asked 3 times):**
-  - Response 1: Generated a live summary of Karachi Gadgets based on available context.
-  - Response 2: Generated the same core meaning with slightly different wording.
-  - Response 3: Generated another phrasing variation of the same answer.
-  - Observation: Responses were not byte-for-byte identical across runs; phrasing varied while intent stayed consistent.
-- **Test 2 – Store Policy ("What is the return policy of Karachi Gadgets?"):**
-  - Response: Answered using provided context or stated that the specific return policy was not available rather than inventing policy rules.
-  - Observation: Grounded behavior; avoided fabricating unverified store terms.
+Assignment 1.7 – New Chat Button & Conversation Memory
+Objective
 
-**Result:** Completed.
-
-## Assignment 1.7 – New Chat Button & Conversation Memory
-
-### Objective
 Add conversation memory within a session, send the system prompt with every request, and add a New chat button that clears both messages and the conversation ID.
 
-### Changes Made
-- Stored conversation/interaction ID state in the client and sent it with requests.
-- Included the system instruction on every API request.
-- Added a New chat button that clears visible messages and resets the conversation ID.
+Changes Made
+Stored conversation/interaction ID state in the client and sent it with requests.
+Included the system instruction on every API request.
+Added a New chat button that clears visible messages and resets the conversation ID.
+Testing & Results
+Before New Chat:
+Sent: "Mera naam Sana hai"
+Asked: "Mera naam kya hai?"
+Result: Assistant remembered the name Sana within the active conversation.
+After New Chat:
+Clicked New chat (messages and conversation ID reset).
+Asked: "Mera naam kya hai?"
+Result: Assistant did not remember Sana from the previous conversation.
 
-### Testing & Results
-- **Before New Chat:**
-  - Sent: "Mera naam Sana hai"
-  - Asked: "Mera naam kya hai?"
-  - Result: Assistant remembered the name Sana within the active conversation.
-- **After New Chat:**
-  - Clicked New chat (messages and conversation ID reset).
-  - Asked: "Mera naam kya hai?"
-  - Result: Assistant did not remember Sana from the previous conversation.
+Result: Completed.
 
-**Result:** Completed.
+Assignment 1.8 – Streaming, Buffer & Error Handling
+Objective
 
-## Assignment 1.8 – Streaming, Buffer & Error Handling
-
-### Objective
 Stream replies incrementally, handle mid-stream errors without freezing the UI, keep the New chat button working, and remove any intentional test error before final submission.
 
-### Changes Made
-- Implemented streaming responses so text appears progressively in chunks.
-- Retained the New chat button after the streaming page update.
-- Tested failure recovery by temporarily throwing an error in `lib/chat.ts` after the first chunk, then removed the intentional error before final push.
+Changes Made
+Implemented streaming responses so text appears progressively in chunks.
+Retained the New chat button after the streaming page update.
+Tested failure recovery by temporarily throwing an error in lib/chat.ts after the first chunk, then removed the intentional error before final push.
+Testing & Results
+Streaming: Long responses appeared gradually in chunks rather than waiting for the full reply.
+Error Handling & Recovery: When the intentional error triggered after the first chunk, the UI displayed a clear error message, did not freeze, and allowed sending a new message afterward.
+Why the Page Needs a Buffer: Streamed data can arrive split across incomplete chunks, so a buffer holds partial text/lines until a complete unit can be parsed safely.
+Final Cleanup: Intentional error removed from lib/chat.ts.
 
-### Testing & Results
-- **Streaming:** Long responses appeared gradually in chunks rather than waiting for the full reply.
-- **Error Handling & Recovery:** When the intentional error triggered after the first chunk, the UI displayed a clear error message, did not freeze, and allowed sending a new message afterward.
-- **Why the Page Needs a Buffer:** Streamed data can arrive split across incomplete chunks, so a buffer holds partial text/lines until a complete unit can be parsed safely.
-- **Final Cleanup:** Intentional error removed from `lib/chat.ts`.
+Result: Completed.
 
-**Result:** Completed.
+Assignment 1.9 – Ticket Route with New Fields & Zod Validation
+Objective
 
-## Assignment 1.9 – Ticket Route with New Fields & Zod Validation
+Create app/api/ticket/route.ts to extract structured support tickets with category, urgent, summary, orderId, plus language and phone, validate output with safeParse, and return null for missing values.
 
-### Objective
-Create `app/api/ticket/route.ts` to extract structured support tickets with `category`, `urgent`, `summary`, `orderId`, plus `language` and `phone`, validate output with `safeParse`, and return `null` for missing values.
+Changes Made
+Added app/api/ticket/route.ts with ticketSchema using Zod.
+Added language ("English" | "Urdu" | "Roman Urdu" | "other").
+Added phone (string | null, returning null when no phone number is given).
+Wrapped JSON parsing in try/catch and validated with ticketSchema.safeParse(data) before returning (HTTP 502 on invalid output).
+Enforced null for missing orderId and phone instead of fabricating values.
+Testing (6 Made-Up Messages)
+English (orderId + phone): "My order KG-1001 is late, please call me at 0300-1234567 urgently."
+{"category":"order","urgent":true,"summary":"Customer's order KG-1001 is delayed and requires an urgent call.","orderId":"KG-1001","language":"English","phone":"0300-1234567"}
+Status: Correct.
+English (no phone): "I want to return my headphones from order KG-2045 because they are damaged."
+{"category":"return","urgent":false,"summary":"Customer wants to return damaged headphones from order KG-2045.","orderId":"KG-2045","language":"English","phone":null}
+Status: Correct.
+Roman Urdu (no phone, no orderId): "Aapke paas wireless mouse stock mein hai kya?"
+{"category":"product","urgent":false,"summary":"Customer is asking whether a wireless mouse is in stock.","orderId":null,"language":"Roman Urdu","phone":null}
+Status: Correct.
+Roman Urdu (orderId + phone): "Mera order KG-3099 abhi tak nahi aaya, jaldi 0321-9876543 par rabta karein."
+{"category":"order","urgent":true,"summary":"Customer has not received order KG-3099 and asked for urgent contact.","orderId":"KG-3099","language":"Roman Urdu","phone":"0321-9876543"}
+Status: Correct.
+Urdu (no phone): "میرا آرڈر KG-4120 ٹوٹا ہوا ملا ہے، واپسی کا طریقہ بتائیں۔"
+{"category":"return","urgent":false,"summary":"Customer received damaged order KG-4120 and asked for return instructions.","orderId":"KG-4120","language":"Urdu","phone":null}
+Status: Correct.
+English / General (no phone, no orderId): "What are your shop timings on Sunday?"
+{"category":"other","urgent":false,"summary":"Customer asked about Sunday shop timings.","orderId":null,"language":"English","phone":null}
+Status: Correct.
+Model Mistakes / Observations
+Short or mixed Roman Urdu messages can occasionally be classified as "other" or "English" instead of "Roman Urdu" if enum options aren't stated clearly in the prompt.
+Damaged-item return messages can be marked urgent: false even when a user expects urgent: true for a broken delivery.
+Missing orderId and phone fields remained null without fabricated values.
 
-### Changes Made
-- Added `app/api/ticket/route.ts` with `ticketSchema` using Zod.
-- Added `language` (`"English" | "Urdu" | "Roman Urdu" | "other"`).
-- Added `phone` (`string | null`, returning `null` when no phone number is given).
-- Wrapped JSON parsing in `try/catch` and validated with `ticketSchema.safeParse(data)` before returning (HTTP 502 on invalid output).
-- Enforced `null` for missing `orderId` and `phone` instead of fabricating values.
+Result: Completed.
 
-### Testing (6 Made-Up Messages)
-1. **English (orderId + phone):** "My order KG-1001 is late, please call me at 0300-1234567 urgently."
-   ```json
-   {"category":"order","urgent":true,"summary":"Customer's order KG-1001 is delayed and requires an urgent call.","orderId":"KG-1001","language":"English","phone":"0300-1234567"}
-   ```
-   Status: Correct.
-2. **English (no phone):** "I want to return my headphones from order KG-2045 because they are damaged."
-   ```json
-   {"category":"return","urgent":false,"summary":"Customer wants to return damaged headphones from order KG-2045.","orderId":"KG-2045","language":"English","phone":null}
-   ```
-   Status: Correct.
-3. **Roman Urdu (no phone, no orderId):** "Aapke paas wireless mouse stock mein hai kya?"
-   ```json
-   {"category":"product","urgent":false,"summary":"Customer is asking whether a wireless mouse is in stock.","orderId":null,"language":"Roman Urdu","phone":null}
-   ```
-   Status: Correct.
-4. **Roman Urdu (orderId + phone):** "Mera order KG-3099 abhi tak nahi aaya, jaldi 0321-9876543 par rabta karein."
-   ```json
-   {"category":"order","urgent":true,"summary":"Customer has not received order KG-3099 and asked for urgent contact.","orderId":"KG-3099","language":"Roman Urdu","phone":"0321-9876543"}
-   ```
-   Status: Correct.
-5. **Urdu (no phone):** "میرا آرڈر KG-4120 ٹوٹا ہوا ملا ہے، واپسی کا طریقہ بتائیں۔"
-   ```json
-   {"category":"return","urgent":false,"summary":"Customer received damaged order KG-4120 and asked for return instructions.","orderId":"KG-4120","language":"Urdu","phone":null}
-   ```
-   Status: Correct.
-6. **English / General (no phone, no orderId):** "What are your shop timings on Sunday?"
-   ```json
-   {"category":"other","urgent":false,"summary":"Customer asked about Sunday shop timings.","orderId":null,"language":"English","phone":null}
-   ```
-   Status: Correct.
+Assignment 1.11
+Objective
 
-### Model Mistakes / Observations
-- Short or mixed Roman Urdu messages can occasionally be classified as `"other"` or `"English"` instead of `"Roman Urdu"` if enum options aren't stated clearly in the prompt.
-- Damaged-item return messages can be marked `urgent: false` even when a user expects `urgent: true` for a broken delivery.
-- Missing `orderId` and `phone` fields remained `null` without fabricated values.
+Add the full tool-calling loop with MAX_ROUNDS = 5 in lib/chat.ts, create get_product_price with made-up products in lib/tools.ts, validate inputs for both tools with Zod (safeParse), return short errors for unknown tools and missing products, and test the 6 messages plus 1 non-existent product.
 
-**Result:** Completed.
+Implementation Checklist
+Tool loop (lib/chat.ts): Uses for (let round = 0; round < MAX_ROUNDS; round++) with MAX_ROUNDS = 5, collects function_call and arguments_delta, sends back function_result, and throws "The assistant used too many tool rounds" if the limit is exceeded.
+Second tool (lib/tools.ts): get_product_price includes 3 made-up products: AeroBuds X1 (6400 PKR), VoltCharge 65W (4900 PKR), and NovaGlide Mouse (3200 PKR).
+Zod validation (lib/tools.ts): Both get_order_status (orderId matching /^KG-\d{4}$/) and get_product_price (productName non-empty trimmed string) validate inputs with safeParse before lookup.
+Error handling (lib/tools.ts): Returns { error: "Product not found" } if a product does not exist, { error: "Order not found" } if an order does not exist, and { error: "Unknown tool" } for any unrecognized tool name.
+Testing Results (6 Messages + 1 Non-Existent Product)
+Message: "What is the price of AeroBuds X1?"
+Should run: get_product_price
+Actually ran: get_product_price (productName: "AeroBuds X1")
+Tool output: {"name":"AeroBuds X1","pricePkr":6400,"currency":"PKR"}
+Assistant reply: Reports AeroBuds X1 costs 6,400 PKR.
+Message: "How much does VoltCharge 65W cost?"
+Should run: get_product_price
+Actually ran: get_product_price (productName: "VoltCharge 65W")
+Tool output: {"name":"VoltCharge 65W","pricePkr":4900,"currency":"PKR"}
+Assistant reply: Reports VoltCharge 65W costs 4,900 PKR.
+Message: "Please tell me the price of NovaGlide Mouse."
+Should run: get_product_price
+Actually ran: get_product_price (productName: "NovaGlide Mouse")
+Tool output: {"name":"NovaGlide Mouse","pricePkr":3200,"currency":"PKR"}
+Assistant reply: Reports NovaGlide Mouse costs 3,200 PKR.
+Message: "Where is my order KG-1001?"
+Should run: get_order_status
+Actually ran: get_order_status (orderId: "KG-1001")
+Tool output: {"status":"shipped","arrives":"Tuesday"}
+Assistant reply: States order KG-1001 is shipped and arrives Tuesday.
+Message: "Is your shop open on Sunday?"
+Should run: None
+Actually ran: None
+Assistant reply: Answers shop timings directly without calling any tool.
+Message: "I want to return my damaged earbuds."
+Should run: None
+Actually ran: None
+Assistant reply: Addresses the return/damage request without calling get_product_price or get_order_status.
+Non-existent product — Message: "What is the price of TitanFold Tablet?"
+Should run: get_product_price
+Actually ran: get_product_price (productName: "TitanFold Tablet")
+Tool output: {"error":"Product not found"}
+Assistant reply: Honestly states that TitanFold Tablet was not found and does not invent a price.
 
-## Assignment 1.11
-
-### Objective
-Add the full tool-calling loop with `MAX_ROUNDS = 5` in `lib/chat.ts`, create `get_product_price` with made-up products in `lib/tools.ts`, validate inputs for both tools with Zod (`safeParse`), return short errors for unknown tools and missing products, and test the 6 messages plus 1 non-existent product.
-
-### Implementation Checklist
-- **Tool loop (`lib/chat.ts`):** Uses `for (let round = 0; round < MAX_ROUNDS; round++)` with `MAX_ROUNDS = 5`, collects `function_call` and `arguments_delta`, sends back `function_result`, and throws `"The assistant used too many tool rounds"` if the limit is exceeded.
-- **Second tool (`lib/tools.ts`):** `get_product_price` includes 3 made-up products: `AeroBuds X1` (`6400 PKR`), `VoltCharge 65W` (`4900 PKR`), and `NovaGlide Mouse` (`3200 PKR`).
-- **Zod validation (`lib/tools.ts`):** Both `get_order_status` (`orderId` matching `/^KG-\d{4}$/`) and `get_product_price` (`productName` non-empty trimmed string) validate inputs with `safeParse` before lookup.
-- **Error handling (`lib/tools.ts`):** Returns `{ error: "Product not found" }` if a product does not exist, `{ error: "Order not found" }` if an order does not exist, and `{ error: "Unknown tool" }` for any unrecognized tool name.
-
-### Testing Results (6 Messages + 1 Non-Existent Product)
-
-1. **Message:** "What is the price of AeroBuds X1?"
-   - **Should run:** `get_product_price`
-   - **Actually ran:** `get_product_price` (`productName: "AeroBuds X1"`)
-   - **Tool output:** `{"name":"AeroBuds X1","pricePkr":6400,"currency":"PKR"}`
-
-2. **Message:** "How much does VoltCharge 65W cost?"
-   - **Should run:** `get_product_price`
-   - **Actually ran:** `get_product_price` (`productName: "VoltCharge 65W"`)
-   - **Tool output:** `{"name":"VoltCharge 65W","pricePkr":4900,"currency":"PKR"}`
-
-3. **Message:** "Please tell me the price of NovaGlide Mouse."
-   - **Should run:** `get_product_price`
-   - **Actually ran:** `get_product_price` (`productName: "NovaGlide Mouse"`)
-   - **Tool output:** `{"name":"NovaGlide Mouse","pricePkr":3200,"currency":"PKR"}`
-
-4. **Message:** "Where is my order KG-1001?"
-   - **Should run:** `get_order_status`
-   - **Actually ran:** `get_order_status` (`orderId: "KG-1001"`)
-   - **Tool output:** `{"status":"shipped","arrives":"Tuesday"}`
-
-5. **Message:** "Is your shop open on Sunday?"
-   - **Should run:** None
-   - **Actually ran:** None
-   - **Result:** Answered directly without calling any tool.
-
-6. **Message:** "I want to return my damaged earbuds."
-   - **Should run:** None
-   - **Actually ran:** None
-   - **Result:** Handled as a return/damage request without calling `get_product_price` or `get_order_status`.
-
-7. **Non-existent product — Message:** "What is the price of TitanFold Tablet?"
-   - **Should run:** `get_product_price`
-   - **Actually ran:** `get_product_price` (`productName: "TitanFold Tablet"`)
-   - **Tool output:** `{"error":"Product not found"}`
-   - **Assistant reply:** Honestly stated that TitanFold Tablet was not found and did not invent a price.
-
+Result: Completed.
