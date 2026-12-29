@@ -8,13 +8,14 @@
 
 ## Assignment 1.4
 
-### Repeated Question ("Explain an API in one sentence" — 3 times)
-- **Attempt 1:** <paste response 1>
-- **Attempt 2:** <paste response 2>
-- **Attempt 3:** <paste response 3>
-- **Changes in wording:** All three responses convey the same core meaning (an interface that lets software systems communicate), while sentence structure, phrasing, and word choice vary across runs.
+### Repeated question (3 times)
+- Prompt: Explain an API in one sentence
+- Response 1: <verbatim live reply 1>
+- Response 2: <verbatim live reply 2>
+- Response 3: <verbatim live reply 3>
+- Changes in wording: <1-2 lines describing actual wording/structure differences between your 3 replies>
 
-### Karachi Gadgets Question
-- **Question:** What is the price of a power bank at Karachi Gadgets?
-- **Response:** <paste model response>
-- **Accuracy & explanation:** Inaccurate / unverified because the model does not have access to Karachi Gadgets' live inventory, store catalog, or current pricing data, so it either cannot state the exact price or may guess/hallucinate.
+### Karachi Gadgets question
+- Question: What is the price of a power bank at Karachi Gadgets?
+- Response: <verbatim live reply>
+- Accuracy explanation: <explain whether the reply is accurate, incomplete, or inaccurate/unverified because live store inventory is not in the model>
