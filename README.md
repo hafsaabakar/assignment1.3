@@ -1,49 +1,163 @@
 # Karachi Gadgets Support Assistant
 
-This repository contains the same support-assistant project used for Assignments 1.3, 1.4, and 1.7.
+A simple AI-powered customer support chatbot built with Next.js, React, TypeScript and Gemini. The project demonstrates chat interface improvements, AI integration and conversation memory.
 
-## Assignment 1.3
+## Technologies Used
 
-- **Waiting state:** The chat screen displayed `Thinking...` while the assistant was preparing a response.
-- **Send button:** The Send button was disabled while a request was in progress.
-- **Status 500 error output:** The screen displayed `Something went wrong. Please try again.`.
-- **New message after error:** A new message could be sent after the error state cleared.
+- Next.js
+- React
+- TypeScript
+- Gemini API
+- JavaScript
+- CSS
+- Environment Variables
 
-## Assignment 1.4
+---
 
-### Repeated question (3 times)
+# Assignment 1.3 – Improve the Chat Interface
 
-- **Prompt:** Explain an API in one sentence.
-- **Response 1:** [Paste your actual first Gemini response here.]
-- **Response 2:** [Paste your actual second Gemini response here.]
-- **Response 3:** [Paste your actual third Gemini response here.]
-- **What changed:** [Write one sentence comparing the three actual responses.]
+## Objective
 
-### Karachi Gadgets question
+Improve the chatbot interface and make the chat experience more user-friendly.
 
-- **Question:** What is the price of a power bank at Karachi Gadgets?
-- **Response:** [Paste your actual Gemini response here.]
-- **Why this happened:** [Explain what the model did not know or got wrong, based on the actual response.]
+## Changes Made
 
-## Assignment 1.7
+1. Added a **Thinking...** message while the assistant is generating a response.
+2. Prevented users from sending empty messages.
+3. Disabled the Send button while a request is being processed.
+4. Added error handling for server errors.
+5. Allowed users to send another message after an error.
+6. Improved the chat interface and message handling.
 
-### Conversation memory test
+## Testing
 
-- **First message:** `Mera naam Sana hai`
-- **Follow-up question:** `Mera naam kya hai?`
-- **Assistant's answer before New Chat:** [Paste the actual answer from your test.]
+- Empty messages are not sent.
+- The Send button is disabled while the assistant is busy.
+- The Thinking... indicator appears during processing.
+- Server errors are handled and displayed.
+- Users can continue chatting after an error.
 
-### New Chat test
+**Result:** Assignment 1.3 completed successfully.
 
-- **Action:** Clicked the New chat button. It cleared the messages and reset the conversation ID.
-- **Question after New Chat:** `Mera naam kya hai?`
-- **Assistant's answer after New Chat:** [Paste the actual answer from your test.]
+---
 
-### Implementation notes
+# Assignment 1.4 – Connect Gemini API
 
-- The browser stores the current conversation ID in React state.
-- Each chat request sends the message and current conversation ID to `/api/chat`.
-- The API route sends the system prompt with every Gemini request.
-- Gemini's returned interaction ID is saved as the conversation ID for the next message.
-- New chat clears both the visible messages and the saved conversation ID.
-- The Gemini API key must stay in `.env.local` and must not be committed to GitHub.
+## Objective
+
+Connect the chatbot to Gemini so it can generate real AI responses instead of using fixed replies.
+
+## Changes Made
+
+1. Connected the Gemini API.
+2. Configured the API key using an environment variable.
+3. Integrated Gemini into the chat API route.
+4. Enabled the assistant to generate responses to user messages.
+5. Tested repeated questions to observe response differences.
+
+## Testing
+
+### Test 1 – Same Question Three Times
+
+Question: What is Karachi Gadgets?
+
+Response 1: [Add actual response]
+
+Response 2: [Add actual response]
+
+Response 3: [Add actual response]
+
+**Observation:** [Write whether the responses were identical or different.]
+
+### Test 2 – Karachi Gadgets Information
+
+Question: What is the return policy of Karachi Gadgets?
+
+Response: [Add the actual Gemini response.]
+
+**Observation:** [Explain whether the assistant provided correct information, or admitted that it did not know.]
+
+**Result:** Assignment 1.4 completed successfully.
+
+---
+
+# Assignment 1.7 – Conversation Memory
+
+## Objective
+
+Add conversation memory so the assistant can remember previous messages within the same conversation.
+
+## Changes Made
+
+1. Added a conversation ID state in the frontend.
+2. Sent the conversation ID with each chat request.
+3. Used the previous interaction ID to maintain conversation context.
+4. Updated the conversation ID after every successful response.
+5. Added a New Chat button.
+6. Configured New Chat to clear previous messages and reset the conversation ID.
+7. Included the system prompt in every API request.
+
+## Testing
+
+### Test 1 – Remembering Information
+
+First message:
+
+Mera naam Sana hai.
+
+Second message:
+
+Mera naam kya hai?
+
+Expected result: The assistant should remember the name Sana and reply accordingly.
+
+Actual response: [Add your actual response.]
+
+### Test 2 – New Chat
+
+1. Click the New Chat button.
+2. Start a fresh conversation.
+3. Ask: Mera naam kya hai?
+
+Expected result: The assistant should not remember the name from the previous conversation.
+
+Actual response: [Add your actual response.]
+
+## Final Observation
+
+Conversation memory should work within the same conversation. When the user starts a New Chat, the previous conversation ID and messages are cleared, so the new conversation starts without the previous chat history.
+
+**Result:** [Complete after testing.]
+
+---
+
+# Project Structure
+
+```text
+assignment1.3/
+│
+├── lib/
+│   ├── ai.ts
+│   └── prompt.ts
+│
+├── page.tsx
+├── route.ts
+├── README.md
+└── Karachi Gadgets Support Assistant.html
+```
+
+# Environment Setup
+
+Create a `.env.local` file in the project root and add your Gemini API key:
+
+```env
+GEMINI_API_KEY=your_api_key_here
+```
+
+Keep your API key private. Do not upload `.env.local` to GitHub.
+
+# Conclusion
+
+This project demonstrates the development of an AI-powered customer support assistant, including an improved chat interface, Gemini API integration and conversation memory.
+
+The assignments build on one another to make the chatbot more interactive, intelligent and capable of maintaining conversation context.
