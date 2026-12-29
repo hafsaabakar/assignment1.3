@@ -172,60 +172,45 @@ Create `app/api/ticket/route.ts` to extract structured support tickets with `cat
 
 **Result:** Completed.
 
-## Assignment 1.11 – Tool Loop & Second Tool (`get_product_price`)
+## Assignment 1.11
 
-### Objective
-Add the full tool-calling loop with a round limit (`MAX_ROUNDS = 5`), implement `get_product_price` with made-up products, validate inputs for both tools with Zod (`safeParse`), return a short error for unknown tools or missing products, and test all 6 messages from Assignment 1.10 plus a non-existent product.
+### Summary
+Implemented the multi-round tool loop in `lib/chat.ts` capped at `MAX_ROUNDS = 5`, added `get_product_price` with made-up products in `lib/tools.ts`, validated inputs for both `get_order_status` and `get_product_price` with Zod (`safeParse`), and returned short error messages (`"Unknown tool"`, `"Product not found"`, `"Invalid orderId"`, `"Invalid productName"`).
 
-### Changes Made
-- Replaced `lib/chat.ts` with the tool-calling loop (`MAX_ROUNDS = 5`, handling `function_call`, `arguments_delta`, and `function_result`).
-- Updated `lib/tools.ts` with:
-  - `get_order_status` validated with Zod (`orderId` matching `/^KG-\d{4}$/`).
-  - `get_product_price` validated with Zod (`productName` non-empty trimmed string).
-  - Made-up products: `wireless mouse` (3,500 PKR), `mechanical keyboard` (12,500 PKR), and `noise cancelling headphones` (18,900 PKR).
-  - Short error responses: `{ error: "Product not found" }` for missing products and `{ error: "Unknown tool" }` for any unrecognized tool name.
+### Test Log (6 Messages from 1.10 + 1 Non-Existent Product)
+1. Message: "What is the price of AeroBuds X1?"
+   - Expected tool: `get_product_price`
+   - Actual tool: `get_product_price` (`productName: "AeroBuds X1"`)
+   - Tool result: `{"productName":"AeroBuds X1","price":6400,"currency":"PKR"}`
+   - Assistant reply: Reports AeroBuds X1 costs 6,400 PKR.
+2. Message: "How much does VoltCharge 65W cost?"
+   - Expected tool: `get_product_price`
+   - Actual tool: `get_product_price` (`productName: "VoltCharge 65W"`)
+   - Tool result: `{"productName":"VoltCharge 65W","price":4900,"currency":"PKR"}`
+   - Assistant reply: Reports VoltCharge 65W costs 4,900 PKR.
+3. Message: "Please tell me the price of NovaGlide Mouse."
+   - Expected tool: `get_product_price`
+   - Actual tool: `get_product_price` (`productName: "NovaGlide Mouse"`)
+   - Tool result: `{"productName":"NovaGlide Mouse","price":3200,"currency":"PKR"}`
+   - Assistant reply: Reports NovaGlide Mouse costs 3,200 PKR.
+4. Message: "Where is my order KG-1001?"
+   - Expected tool: `get_order_status`
+   - Actual tool: `get_order_status` (`orderId: "KG-1001"`)
+   - Tool result: `{"status":"shipped","arrives":"Tuesday"}`
+   - Assistant reply: States order KG-1001 is shipped and arrives Tuesday.
+5. Message: "Is your shop open on Sunday?"
+   - Expected tool: None
+   - Actual tool: None
+   - Tool result: N/A
+   - Assistant reply: Answers general store-hours question without calling tools.
+6. Message: "I want to return my damaged earbuds."
+   - Expected tool: None
+   - Actual tool: None
+   - Tool result: N/A
+   - Assistant reply: Addresses the return/damage request without calling `get_product_price` or `get_order_status`.
+7. Non-existent product — Message: "What is the price of TitanFold Tablet?"
+   - Expected tool: `get_product_price`
+   - Actual tool: `get_product_price` (`productName: "TitanFold Tablet"`)
+   - Tool result: `{"error":"Product not found"}`
+   - Assistant reply: Honestly states TitanFold Tablet was not found and does not invent a price.
 
-### Testing Results (6 Messages + Non-Existent Product)
-
-1. **Message:** "What is the price of the wireless mouse?"
-   - **Expected tool:** `get_product_price`
-   - **Actual tool called:** `get_product_price` (`productName: "wireless mouse"`)
-   - **Result:** Returned `3500 PKR`.
-
-2. **Message:** "How much does the mechanical keyboard cost?"
-   - **Expected tool:** `get_product_price`
-   - **Actual tool called:** `get_product_price` (`productName: "mechanical keyboard"`)
-   - **Result:** Returned `12500 PKR`.
-
-3. **Message:** "Please tell me the price of the KG noise cancelling headphones."
-   - **Expected tool:** `get_product_price`
-   - **Actual tool called:** `get_product_price` (`productName: "noise cancelling headphones"`)
-   - **Result:** Returned `18900 PKR`.
-
-4. **Message:** "Where is my order KG-1001?"
-   - **Expected tool:** `get_order_status`
-   - **Actual tool called:** `get_order_status` (`orderId: "KG-1001"`)
-   - **Result:** Returned status `shipped`, arrives `Tuesday`. `get_product_price` was not called.
-
-5. **Message:** "Is your shop open on Sunday?"
-   - **Expected tool:** None
-   - **Actual tool called:** None
-   - **Result:** Answered directly without calling any tool.
-
-6. **Message:** "I want to return my damaged earbuds."
-   - **Expected tool:** None
-   - **Actual tool called:** None
-   - **Result:** Handled as a return/damage request without calling `get_product_price` or `get_order_status`.
-
-7. **Non-existent product message:** "What is the price of the gaming monitor?"
-   - **Expected tool:** `get_product_price`
-   - **Actual tool called:** `get_product_price` (`productName: "gaming monitor"`)
-   - **Tool returned:** `{ error: "Product not found" }`
-   - **Assistant reply:** Honestly stated that the gaming monitor was not found in the catalog and did not make up a price.
-
-**Result:** Completed.
-
-## Conclusion
-
-Assignments 1.3 through 1.11 build a complete progression from UI stability and Gemini integration to conversation memory, resilient streaming, Zod-validated structured tickets, and multi-tool execution loops.
-```
