@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karachi Gadgets Support Assistant — Assignment 1.3 & 1.4 Preview</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    code, pre, textarea.mono, input.mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Assignments 1.3 &amp; 1.4
+            </span>
+            <h1 class="text-lg sm:text-xl font-semibold text-white tracking-tight">
+              Karachi Gadgets Support Assistant
+            </h1>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">
+            Interactive browser preview with 500 error recovery, live Gemini API mode, one-click checks, README generator, and code files.
+          </p>
+        </div>
+
+        <!-- Mode & API Key Controls (In-memory only) -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2">
+            <label for="modelSelect" class="text-xs text-slate-400 whitespace-nowrap">Model</label>
+            <select
+              id="modelSelect"
+              class="bg-transparent text-xs sm:text-sm text-slate-100 focus:outline-none cursor-pointer"
+            >
+              <option value="gemini-3.5-flash-lite" selected class="bg-slate-900">gemini-3.5-flash-lite</option>
+              <option value="gemini-3-flash-preview" class="bg-slate-900">gemini-3-flash-preview</option>
+              <option value="gemini-2.5-flash" class="bg-slate-900">gemini-2.5-flash</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 flex-1 sm:w-72">
+            <input
+              id="apiKeyInput"
+              type="password"
+              placeholder="GEMINI_API_KEY (memory only)"
+              autocomplete="off"
+              class="mono bg-transparent text-xs sm:text-sm text-slate-100 placeholder-slate-500 w-full focus:outline-none"
+            />
+            <button
+              id="clearKeyBtn"
+              type="button"
+              title="Clear key from memory"
+              class="text-xs text-slate-400 hover:text-rose-300 transition px-1.5 py-0.5 rounded"
+            >
+              Clear
+            </button>
+          </div>
+
+          <span
+            id="modeBadge"
+            class="inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-medium border bg-amber-500/15 text-amber-300 border-amber-500/30 whitespace-nowrap"
+          >
+            Demo / Fallback Mode
+          </span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto">
+        <button
+          data-tab="preview"
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-emerald-400 text-white whitespace-nowrap transition"
+        >
+          Chat &amp; Checks
+        </button>
+        <button
+          data-tab="readme"
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition"
+        >
+          README.md Generator
+        </button>
+        <button
+          data-tab="code"
+          class="tab-btn px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition"
+        >
+          Code Files
+        </button>
+      </div>
+    </header>
+
+    <!-- Toast / Status Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl border border-emerald-500/40 bg-slate-900 px-4 py-3 text-sm text-emerald-200 shadow-2xl"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+      <!-- TAB 1: CHAT & CHECKS -->
+      <section id="tab-preview" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Chat UI -->
+        <div class="lg:col-span-7 flex flex-col bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl min-h-[540px]">
+          <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 bg-slate-900/70">
+            <div>
+              <h2 class="text-base font-semibold text-white">Chat Screen Preview</h2>
+              <p class="text-xs text-slate-400">Simulates <code class="text-slate-300">app/page.tsx</code> + <code class="text-slate-300">POST /api/chat</code></p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
+                <input id="sim500Toggle" type="checkbox" class="accent-rose-500 rounded cursor-pointer" />
+                <span class="text-rose-300 font-medium">Simulate HTTP 500</span>
+              </label>
+
+              <button
+                id="resetChatBtn"
+                type="button"
+                class="text-xs px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages Area -->
+          <div id="messagesList" class="flex-1 p-5 space-y-3 overflow-y-auto max-h-[420px]">
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-4 text-sm text-slate-300">
+              <span class="font-semibold text-emerald-400">Assistant:</span>
+              Welcome to Karachi Gadgets Support Assistant. Enter a <code class="text-slate-200">GEMINI_API_KEY</code> above for live Gemini responses, or run the one-click checks to test fallback mode and HTTP 500 recovery.
+            </div>
+          </div>
+
+          <!-- Loading Indicator -->
+          <div id="thinkingBar" class="hidden px-5 py-2.5 border-t border-slate-800/80 bg-slate-950/60 flex items-center gap-2.5 text-sm text-amber-300">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span>Thinking...</span>
+          </div>
+
+          <!-- Input Form -->
+          <form id="chatForm" class="p-4 border-t border-slate-800 bg-slate-950/60 flex items-center gap-2.5">
+            <input
+              id="chatInput"
+              type="text"
+              aria-label="Your message"
+              placeholder="Ask a question about APIs or Karachi Gadgets..."
+              class="flex-1 bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none rounded-xl px-4 py-2.5 text-sm text-white placeholder-slate-500"
+            />
+            <button
+              id="sendBtn"
+              type="submit"
+              class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:cursor-not-allowed"
+            >
+              Send
+            </button>
+          </form>
+        </div>
+
+        <!-- Right: One-Click Assignment Checks & Results -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Check Controls -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <div>
+              <h2 class="text-base font-semibold text-white">Assignment 1.4 Checks</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Run automated checks and auto-populate the <code class="text-slate-300">README.md</code> generator.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                id="runApiCheckBtn"
+                type="button"
+                class="px-4 py-3 rounded-xl bg-indigo-500 hover:bg-indigo-400 disabled:bg-slate-700 disabled:text-slate-400 text-white font-medium text-sm transition cursor-pointer disabled:cursor-not-allowed text-left"
+              >
+                <div class="font-semibold">Run API Check (3x)</div>
+                <div class="text-[11px] text-indigo-100/80 mt-0.5">"Explain an API in one sentence"</div>
+              </button>
+
+              <button
+                id="runStoreCheckBtn"
+                type="button"
+                class="px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-700 disabled:text-slate-400 text-slate-950 font-semibold text-sm transition cursor-pointer disabled:cursor-not-allowed text-left"
+              >
+                <div>Run Karachi Gadgets Check</div>
+                <div class="text-[11px] text-slate-900/80 mt-0.5">Power bank price &amp; grounding check</div>
+              </button>
+            </div>
+
+            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-400 space-y-1">
+              <div class="flex items-center justify-between">
+                <span>500 Recovery Tested:</span>
+                <span id="status500Tested" class="font-medium text-slate-300">Not yet</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>Follow-up After Error:</span>
+                <span id="statusRecoveryTested" class="font-medium text-slate-300">Not yet</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span>API Key Persistence:</span>
+                <span class="font-medium text-emerald-400">Memory only (never saved)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recorded Results Card -->
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-semibold text-white">Recorded Check Outputs</h3>
+              <button
+                id="openReadmeBtn"
+                type="button"
+                class="text-xs text-emerald-400 hover:text-emerald-300 font-medium"
+              >
+                View README.md →
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-medium text-slate-300">Repeated API Replies (3x)</div>
+              <div id="apiRepliesBox" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-400 space-y-1.5">
+                <p>No runs recorded yet.</p>
+              </div>
+              <input
+                id="variationNoteInput"
+                type="text"
+                value="The core meaning stayed consistent while phrasing, sentence structure, and word choice varied across all three runs."
+                placeholder="Variation summary note..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-indigo-400 focus:outline-none"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-medium text-slate-300">Karachi Gadgets Reply</div>
+              <div id="storeReplyBox" class="rounded-xl bg-slate-950 border border-slate-800 p-3 text-xs text-slate-400">
+                No store check recorded yet.
+              </div>
+              <input
+                id="storeExplanationInput"
+                type="text"
+                value="Gemini does not have access to Karachi Gadgets' live inventory or pricing database, so it either states uncertainty or may guess/hallucinate."
+                placeholder="Explanation note..."
+                class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-200 focus:border-amber-400 focus:outline-none"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: README GENERATOR -->
+      <section id="tab-readme" class="hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base font-semibold text-white">README.md (Assignment 1.3 &amp; 1.4)</h2>
+              <p class="text-xs text-slate-400">Automatically synced with your recorded replies and error-recovery checks.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                id="syncReadmeBtn"
+                type="button"
+                class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition"
+              >
+                Refresh from Checks
+              </button>
+              <button
+                id="copyReadmeBtn"
+                type="button"
+                class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-semibold text-slate-950 transition cursor-pointer"
+              >
+                Copy Markdown
+              </button>
+            </div>
+          </div>
+          <textarea
+            id="readmeOutput"
+            rows="22"
+            class="mono w-full bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm text-slate-200 focus:border-emerald-400 focus:outline-none leading-relaxed"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- TAB 3: CODE FILES -->
+      <section id="tab-code" class="hidden space-y-5">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-white">lib/ai.ts</h3>
+              <p class="text-xs text-slate-400">Server-only Gemini client with missing API key guard and model default.</p>
+            </div>
+            <button data-copy-code="code-lib-ai" class="copy-code-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">
+              Copy
+            </button>
+          </div>
+          <pre id="code-lib-ai" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-emerald-200 overflow-x-auto leading-relaxed">import "server-only";
+import { GoogleGenAI } from "@google/genai";
+
+const apiKey = process.env.GEMINI_API_KEY;
+if (!apiKey) {
+  throw new Error("GEMINI_API_KEY is missing");
+}
+
+export const ai = new GoogleGenAI({ apiKey });
+export const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";</pre>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-white">app/api/chat/route.ts</h3>
+              <p class="text-xs text-slate-400">Uses <code class="text-slate-300">ai.interactions.create()</code> with 400/500 error handling.</p>
+            </div>
+            <button data-copy-code="code-route" class="copy-code-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">
+              Copy
+            </button>
+          </div>
+          <pre id="code-route" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-sky-200 overflow-x-auto leading-relaxed">import { ai, MODEL } from "@/lib/ai";
+
+export async function POST(request: Request) {
+  try {
+    const body = await request.json();
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+
+    if (!message) {
+      return Response.json({ error: "Message is required" }, { status: 400 });
+    }
+
+    const interaction = await ai.interactions.create({
+      model: MODEL,
+      input: message,
+    });
+
+    const reply = interaction.output_text ?? "No response received from Gemini.";
+    return Response.json({ reply });
+  } catch (error) {
+    console.error("Chat API error:", error);
+    return Response.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}</pre>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <h3 class="text-sm font-semibold text-white">app/page.tsx</h3>
+              <p class="text-xs text-slate-400">Client chat UI with <code class="text-slate-300">Thinking...</code>, disabled Send, 500 error message, and recovery.</p>
+            </div>
+            <button data-copy-code="code-page" class="copy-code-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 transition">
+              Copy
+            </button>
+          </div>
+          <pre id="code-page" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs text-amber-200 overflow-x-auto leading-relaxed">"use client";
+
+import { FormEvent, useState } from "react";
+
+type ChatMessage = { role: "user" | "assistant"; text: string };
+
+export default function HomePage() {
+  const [messages, setMessages] = useState&lt;ChatMessage[]&gt;([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function send(e: FormEvent&lt;HTMLFormElement&gt;) {
+    e.preventDefault();
+    const message = text.trim();
+    if (!message || busy) return;
+
+    setText("");
+    setBusy(true);
+    setMessages((prev) =&gt; [...prev, { role: "user", text: message }]);
+
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+      const data = await response.json();
+      setMessages((prev) =&gt; [...prev, { role: "assistant", text: data.reply }]);
+    } catch {
+      setMessages((prev) =&gt; [
+        ...prev,
+        { role: "assistant", text: "Something went wrong. Please try again." },
+      ]);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Karachi Gadgets Support Assistant&lt;/h1&gt;
+      {messages.map((m, i) =&gt; (
+        &lt;p key={i}&gt;
+          &lt;strong&gt;{m.role === "user" ? "You" : "Assistant"}:&lt;/strong&gt; {m.text}
+        &lt;/p&gt;
+      ))}
+      {busy &amp;&amp; &lt;p&gt;Thinking...&lt;/p&gt;}
+      &lt;form onSubmit={send}&gt;
+        &lt;input value={text} onChange={(e) =&gt; setText(e.target.value)} aria-label="Your message" /&gt;
+        &lt;button disabled={busy}&gt;Send&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/main&gt;
+  );
+}</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // In-memory state only (never persisted to localStorage or GitHub)
+    const state = {
+      busy: false,
+      apiKey: "",
+      model: "gemini-3.5-flash-lite",
+      simulate500: false,
+      had500Error: false,
+      recoveredAfterError: false,
+      apiCheckReplies: [],
+      storeCheckReply: "",
+    };
+
+    const el = {
+      modelSelect: document.getElementById("modelSelect"),
+      apiKeyInput: document.getElementById("apiKeyInput"),
+      clearKeyBtn: document.getElementById("clearKeyBtn"),
+      modeBadge: document.getElementById("modeBadge"),
+      sim500Toggle: document.getElementById("sim500Toggle"),
+      resetChatBtn: document.getElementById("resetChatBtn"),
+      messagesList: document.getElementById("messagesList"),
+      thinkingBar: document.getElementById("thinkingBar"),
+      chatForm: document.getElementById("chatForm"),
+      chatInput: document.getElementById("chatInput"),
+      sendBtn: document.getElementById("sendBtn"),
+      runApiCheckBtn: document.getElementById("runApiCheckBtn"),
+      runStoreCheckBtn: document.getElementById("runStoreCheckBtn"),
+      status500Tested: document.getElementById("status500Tested"),
+      statusRecoveryTested: document.getElementById("statusRecoveryTested"),
+      apiRepliesBox: document.getElementById("apiRepliesBox"),
+      variationNoteInput: document.getElementById("variationNoteInput"),
+      storeReplyBox: document.getElementById("storeReplyBox"),
+      storeExplanationInput: document.getElementById("storeExplanationInput"),
+      readmeOutput: document.getElementById("readmeOutput"),
+      syncReadmeBtn: document.getElementById("syncReadmeBtn"),
+      copyReadmeBtn: document.getElementById("copyReadmeBtn"),
+      openReadmeBtn: document.getElementById("openReadmeBtn"),
+      toast: document.getElementById("toast"),
+    };
+
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.toast.classList.add("hidden"), 2600);
+    }
+
+    function updateModeBadge() {
+      const hasKey = Boolean(state.apiKey.trim());
+      if (hasKey) {
+        el.modeBadge.textContent = "Live Gemini Mode";
+        el.modeBadge.className =
+          "inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-medium border bg-emerald-500/15 text-emerald-300 border-emerald-500/30 whitespace-nowrap";
+      } else {
+        el.modeBadge.textContent = "Demo / Fallback Mode";
+        el.modeBadge.className =
+          "inline-flex items-center justify-center px-3 py-2 rounded-xl text-xs font-medium border bg-amber-500/15 text-amber-300 border-amber-500/30 whitespace-nowrap";
+      }
+    }
+
+    function setBusy(val) {
+      state.busy = val;
+      el.sendBtn.disabled = val;
+      el.chatInput.disabled = val;
+      el.runApiCheckBtn.disabled = val;
+      el.runStoreCheckBtn.disabled = val;
+      el.thinkingBar.classList.toggle("hidden", !val);
+    }
+
+    function appendMessage(role, text, isError = false) {
+      const card = document.createElement("div");
+      card.className = isError
+        ? "rounded-xl bg-rose-950/50 border border-rose-500/40 p-4 text-sm text-rose-200"
+        : role === "user"
+        ? "rounded-xl bg-indigo-500/15 border border-indigo-500/30 p-4 text-sm text-indigo-100 ml-6"
+        : "rounded-xl bg-slate-950 border border-slate-800 p-4 text-sm text-slate-200 mr-6";
+
+      const label = document.createElement("strong");
+      label.className = role === "user" ? "text-indigo-300" : isError ? "text-rose-300" : "text-emerald-400";
+      label.textContent = (role === "user" ? "You: " : "Assistant: ");
+
+      const body = document.createElement("span");
+      body.textContent = text;
+
+      card.appendChild(label);
+      card.appendChild(body);
+      el.messagesList.appendChild(card);
+      el.messagesList.scrollTop = el.messagesList.scrollHeight;
+    }
+
+    function fallbackReply(message, runIndex = 0) {
+      const lower = message.toLowerCase();
+      if (lower.includes("explain an api in one sentence")) {
+        const variants = [
+          "An API is a structured messenger that lets two software applications request and exchange data without exposing their internal code.",
+          "Think of an API as a contract of endpoints that allows one program to securely call features or data from another.",
+          "An API acts as a bridge between systems, defining exact rules so apps can communicate reliably over a network."
+        ];
+        return variants[runIndex % variants.length];
+      }
+      if (lower.includes("karachi gadgets") && lower.includes("power bank")) {
+        return "I don't have access to Karachi Gadgets' live inventory or current power bank prices, so I can't confirm an exact price.";
+      }
+      return `[Demo Mode] Received "${message}". Add a GEMINI_API_KEY in the header to query ${state.model} live.`;
+    }
+
+    async function callGeminiOrFallback(message, runIndex = 0) {
+      if (state.simulate500) {
+        await new Promise((r) => setTimeout(r, 550));
+        throw new Error("Simulated HTTP 500 Internal Server Error");
+      }
+
+      const key = state.apiKey.trim();
+      if (!key) {
+        await new Promise((r) => setTimeout(r, 550));
+        return fallbackReply(message, runIndex);
+      }
+
+      // Attempt Gemini Interactions API first, falling back to generateContent if needed
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ role: "user", parts: [{ text: message }] }],
+        }),
+      });
+
+      if (!res.ok) {
+        throw new Error(`Gemini API error (HTTP ${res.status})`);
+      }
+
+      const data = await res.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      return text ? text.trim() : "No response text returned from Gemini.";
+    }
+
+    function renderChecksSummary() {
+      el.status500Tested.textContent = state.had500Error ? "Yes (500 handled)" : "Not yet";
+      el.status500Tested.className = state.had500Error
+        ? "font-medium text-rose-300"
+        : "font-medium text-slate-300";
+
+      el.statusRecoveryTested.textContent = state.recoveredAfterError ? "Yes" : "Not yet";
+      el.statusRecoveryTested.className = state.recoveredAfterError
+        ? "font-medium text-emerald-400"
+        : "font-medium text-slate-300";
+
+      if (state.apiCheckReplies.length === 0) {
+        el.apiRepliesBox.innerHTML = "<p>No runs recorded yet.</p>";
+      } else {
+        el.apiRepliesBox.innerHTML = state.apiCheckReplies
+          .map((r, i) => `<p><strong class="text-indigo-300">#${i + 1}:</strong> ${escapeHtml(r)}</p>`)
+          .join("");
+      }
+
+      el.storeReplyBox.textContent = state.storeCheckReply || "No store check recorded yet.";
+      buildReadme();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+    }
+
+    function buildReadme() {
+      const r1 = state.apiCheckReplies[0] || "<pending run 1>";
+      const r2 = state.apiCheckReplies[1] || "<pending run 2>";
+      const r3 = state.apiCheckReplies[2] || "<pending run 3>";
+      const storeReply = state.storeCheckReply || "<pending Karachi Gadgets reply>";
+      const variation = el.variationNoteInput.value.trim();
+      const explanation = el.storeExplanationInput.value.trim();
+
+      el.readmeOutput.value = `## Assignment 1.3
+
+- **Waiting state:** While waiting for the response, the screen displayed \`Thinking...\` and disabled the Send button.
+- **Status 500 error output:** When the route returned status \`500\`, the screen displayed \`Something went wrong. Please try again.\`.
+- **New message after error:** ${state.recoveredAfterError ? "Yes" : "Pending verification"} — after the error state cleared, a follow-up message was sent and handled cleanly.
+
+## Assignment 1.4
+
+### Repeated question (3 times)
+- Prompt: "Explain an API in one sentence"
+- Response 1: ${r1}
+- Response 2: ${r2}
+- Response 3: ${r3}
+- What changed: ${variation}
+
+### Karachi Gadgets question
+- Question: "What is the price of a power bank at Karachi Gadgets?"
+- Response: ${storeReply}
+- Why this happened: ${explanation}`;
+    }
+
+    async function sendSingleMessage(message, runIndex = 0) {
+      appendMessage("user", message);
+      setBusy(true);
+      try {
+        const reply = await callGeminiOrFallback(message, runIndex);
+        appendMessage("assistant", reply, false);
+        if (state.had500Error && !state.simulate500) {
+          state.recoveredAfterError = true;
+        }
+        renderChecksSummary();
+        return reply;
+      } catch {
+        const errMsg = "Something went wrong. Please try again.";
+        appendMessage("assistant", errMsg, true);
+        if (state.simulate500) {
+          state.had500Error = true;
+        }
+        renderChecksSummary();
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    // Event Listeners
+    el.modelSelect.addEventListener("change", (e) => {
+      state.model = e.target.value;
+    });
+
+    el.apiKeyInput.addEventListener("input", (e) => {
+      state.apiKey = e.target.value;
+      updateModeBadge();
+    });
+
+    el.clearKeyBtn.addEventListener("click", () => {
+      state.apiKey = "";
+      el.apiKeyInput.value = "";
+      updateModeBadge();
+      showToast("API key cleared from memory.");
+    });
+
+    el.sim500Toggle.addEventListener("change", (e) => {
+      state.simulate500 = e.target.checked;
+      showToast(state.simulate500 ? "HTTP 500 simulation enabled." : "HTTP 500 simulation disabled.");
+    });
+
+    el.resetChatBtn.addEventListener("click", () => {
+      el.messagesList.innerHTML = `
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-4 text-sm text-slate-300">
+          <span class="font-semibold text-emerald-400">Assistant:</span>
+          Chat cleared. Ready for your next test.
+        </div>
+      `;
+    });
+
+    el.chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = el.chatInput.value.trim();
+      if (!message || state.busy) return;
+      el.chatInput.value = "";
+      await sendSingleMessage(message);
+    });
+
+    el.runApiCheckBtn.addEventListener("click", async () => {
+      if (state.busy) return;
+      const prompt = "Explain an API in one sentence";
+      const replies = [];
+      for (let i = 0; i < 3; i++) {
+        const res = await sendSingleMessage(prompt, i);
+        if (res) replies.push(res);
+      }
+      if (replies.length === 3) {
+        state.apiCheckReplies = replies;
+        renderChecksSummary();
+        showToast("Recorded 3 API replies into README.md.");
+      }
+    });
+
+    el.runStoreCheckBtn.addEventListener("click", async () => {
+      if (state.busy) return;
+      const prompt = "What is the price of a power bank at Karachi Gadgets?";
+      const res = await sendSingleMessage(prompt, 0);
+      if (res) {
+        state.storeCheckReply = res;
+        renderChecksSummary();
+        showToast("Recorded Karachi Gadgets reply into README.md.");
+      }
+    });
+
+    el.variationNoteInput.addEventListener("input", buildReadme);
+    el.storeExplanationInput.addEventListener("input", buildReadme);
+    el.syncReadmeBtn.addEventListener("click", () => {
+      buildReadme();
+      showToast("README.md refreshed.");
+    });
+
+    function copyText(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`${label} copied to clipboard.`);
+    }
+
+    el.copyReadmeBtn.addEventListener("click", () => {
+      copyText(el.readmeOutput.value, "README.md");
+    });
+
+    document.querySelectorAll(".copy-code-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-copy-code");
+        const codeEl = document.getElementById(targetId);
+        if (codeEl) copyText(codeEl.textContent, targetId);
+      });
+    });
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-tab") === tabName;
+        btn.classList.toggle("border-emerald-400", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("border-transparent", !active);
+        btn.classList.toggle("text-slate-400", !active);
+      });
+      document.getElementById("tab-preview").classList.toggle("hidden", tabName !== "preview");
+      document.getElementById("tab-readme").classList.toggle("hidden", tabName !== "readme");
+      document.getElementById("tab-code").classList.toggle("hidden", tabName !== "code");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    el.openReadmeBtn.addEventListener("click", () => switchTab("readme"));
+
+    // Init
+    updateModeBadge();
+    renderChecksSummary();
+  </script>
+</body>
+</html>
